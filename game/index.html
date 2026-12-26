@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Hub | Aaqib Jeelani</title>
+<meta name="description" content="Play browser games built by Aaqib Jeelani. Frostpaw — a snowy arcade arena — plus more games coming soon. No downloads, no installs, just play.">
+<meta name="theme-color" content="#050912">
+<link rel="canonical" href="https://aaqibjeelani.github.io/ajvirus/game/">
+<meta property="og:title" content="Game Hub | Aaqib Jeelani">
+<meta property="og:description" content="Hand-crafted browser games by Aaqib Jeelani. Play Frostpaw and more coming soon.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="../images/mylogo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04070f; --panel:rgba(13,22,42,.72); --panel2:rgba(18,30,56,.6);
+  --line:rgba(140,190,255,.14); --line2:rgba(140,190,255,.3);
+  --ink:#eef6ff; --muted:#9db3d1; --dim:#6f86a6;
+  --cyan:#5ad7ff; --violet:#8b6cff; --pink:#ff5d8f; --mint:#4dffc3; --amber:#ffb347;
+  --grad:linear-gradient(120deg,#5ad7ff,#8b6cff 55%,#ff5d8f);
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.6 "Outfit","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+::selection{background:rgba(90,215,255,.35)}
+
+/* ── animated backdrop ─────────────────────────────── */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+  radial-gradient(1100px 680px at 82% -12%,rgba(61,120,255,.22),transparent 60%),
+  radial-gradient(900px 600px at -8% 18%,rgba(77,255,195,.12),transparent 60%),
+  radial-gradient(900px 700px at 55% 115%,rgba(139,108,255,.2),transparent 62%),
+  #04070f}
+.bg::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(140,190,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(140,190,255,.055)1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 30%,transparent 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:520px;height:520px;left:-140px;top:-120px;background:#1e6bff}
+.orb.b{width:460px;height:460px;right:-120px;top:18%;background:#7b4dff;animation-delay:-6s}
+.orb.c{width:420px;height:420px;left:28%;bottom:-200px;background:#0f8f9e;animation-delay:-11s}
+@keyframes drift{to{transform:translate3d(40px,-30px,0) scale(1.12)}}
+.snowfield{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snowfield i{position:absolute;top:-4%;width:5px;height:5px;border-radius:50%;background:#dff2ff;opacity:.55;filter:blur(.3px);animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,-30px),106vh,0) rotate(220deg)}}
+
+/* ── header ───────────────────────────────────────── */
+.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px clamp(16px,4vw,48px);background:rgba(4,7,15,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.02em;font-size:17px}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;font-weight:900;font-size:14px;color:#03101c;
+  background:linear-gradient(135deg,#7be6ff,#8b6cff);box-shadow:0 6px 22px rgba(90,215,255,.35)}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.site-header nav{display:flex;align-items:center;gap:6px}
+.site-header nav a{padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:14.5px;transition:.2s}
+.site-header nav a:hover{color:#fff;background:rgba(140,190,255,.1)}
+.site-header nav a.nav-cta{color:#04111d;background:linear-gradient(120deg,#7be6ff,#a690ff);box-shadow:0 6px 20px rgba(90,215,255,.28)}
+.site-header nav a.nav-cta:hover{filter:brightness(1.08);background:linear-gradient(120deg,#7be6ff,#a690ff)}
+@media (max-width:620px){.site-header nav a:not(.nav-cta){display:none}.brand{font-size:15px}}
+
+main{width:min(1200px,100% - 40px);margin:0 auto;padding-bottom:70px}
+
+/* ── hero ─────────────────────────────────────────── */
+.hero{padding:clamp(46px,8vw,92px) 0 46px;text-align:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(90,215,255,.07);color:#9fe4ff;font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{margin:20px 0 14px;font-size:clamp(46px,9vw,104px);line-height:.98;font-weight:900;letter-spacing:-.035em}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 34px rgba(110,140,255,.35))}
+.hero p{max-width:600px;margin:0 auto;color:var(--muted);font-size:clamp(15.5px,2vw,18.5px)}
+.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-stats span{display:inline-flex;align-items:center;gap:9px;padding:9px 17px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);font-size:14px;font-weight:500}
+.hero-stats b{color:#fff;font-weight:800}
+
+/* ── section head + filters ───────────────────────── */
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.section-head h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em}
+.section-head h2 small{display:block;margin-bottom:4px;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{cursor:pointer;border:1px solid var(--line);background:rgba(13,22,42,.6);color:var(--muted);font:600 13.5px "Outfit",system-ui,sans-serif;
+  padding:8px 16px;border-radius:999px;transition:.2s}
+.chip:hover{color:#fff;border-color:var(--line2)}
+.chip.active{color:#04111d;background:linear-gradient(120deg,#7be6ff,#a690ff);border-color:transparent;box-shadow:0 6px 18px rgba(90,215,255,.25)}
+
+/* ── game grid ────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.game-card{position:relative;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(180deg,rgba(19,31,58,.82),rgba(9,15,30,.9));border:1px solid var(--line);
+  box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .35s}
+.game-card:hover{transform:translateY(-7px);border-color:var(--line2);box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(90,215,255,.12),0 18px 50px rgba(60,130,255,.16)}
+.game-card.featured{grid-column:span 2}
+.game-card.hidden{display:none}
+.card-art{position:relative;aspect-ratio:16/9;overflow:hidden;background:#081120}
+.game-card.featured .card-art{aspect-ratio:16/8.2}
+.card-art svg{width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.game-card:hover .card-art svg{transform:scale(1.06)}
+.card-art::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(transparent,rgba(8,14,28,.9))}
+.badge{position:absolute;top:14px;left:14px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.badge.playable{background:rgba(6,26,22,.72);color:#7dffd0;border:1px solid rgba(77,255,195,.4)}
+.badge.playable::before{content:"";width:7px;height:7px;border-radius:50%;background:#4dffc3;box-shadow:0 0 10px #4dffc3;animation:pulse 1.6s infinite}
+.badge.soon{background:rgba(24,18,44,.75);color:#c9b8ff;border:1px solid rgba(160,130,255,.4)}
+.art-num{position:absolute;right:16px;top:12px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.16em;color:rgba(255,255,255,.5)}
+.card-body{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px;gap:10px}
+.game-card.featured .card-body{padding:24px 26px 26px}
+.card-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-title-row h3{font-size:clamp(21px,2.4vw,30px);font-weight:800;letter-spacing:-.015em}
+.game-card:not(.featured) .card-title-row h3{font-size:21px}
+.year{font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:.08em}
+.tagline{color:#cfe6ff;font-weight:500;font-size:15px}
+.game-card.featured .tagline{font-size:16.5px}
+.desc{color:var(--muted);font-size:14.2px;line-height:1.6;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(140,190,255,.06);color:#b9d2ef;font-size:12px;font-weight:600;letter-spacing:.02em}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:15px;border-top:1px solid var(--line)}
+.meta{display:inline-flex;align-items:center;gap:7px;color:var(--dim);font-size:13px;font-weight:500}
+.meta svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn-play{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;font-weight:800;font-size:14.5px;letter-spacing:.02em;
+  color:#03101c;background:linear-gradient(120deg,#7be6ff,#8b6cff);box-shadow:0 10px 26px rgba(90,150,255,.32);transition:.25s}
+.btn-play svg{width:14px;height:14px;fill:currentColor}
+.game-card:hover .btn-play{transform:translateX(3px);filter:brightness(1.08)}
+.btn-soon{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:700;font-size:14px;color:#c9b8ff;
+  border:1px dashed rgba(160,130,255,.45);background:rgba(139,108,255,.08);cursor:default}
+.card-link{position:absolute;inset:0;z-index:3;border-radius:inherit}
+.card-link:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.game-card.soon-card{border-style:dashed;background:linear-gradient(180deg,rgba(17,24,48,.6),rgba(8,13,26,.8))}
+.game-card.soon-card:hover{transform:translateY(-4px)}
+.game-card.soon-card .card-art::after{opacity:.7}
+
+/* ── roadmap strip ────────────────────────────────── */
+.roadmap{margin-top:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:24px 28px;border-radius:var(--radius);
+  border:1px solid var(--line);background:linear-gradient(120deg,rgba(90,215,255,.08),rgba(139,108,255,.08));position:relative;overflow:hidden}
+.roadmap::before{content:"";position:absolute;inset:-40% -10% auto auto;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(90,215,255,.22),transparent 65%)}
+.roadmap h3{font-size:clamp(19px,2.4vw,24px);font-weight:800;letter-spacing:-.01em}
+.roadmap p{color:var(--muted);font-size:14.5px;max-width:560px;margin-top:4px}
+.roadmap a{position:relative;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:700;font-size:14.5px;
+  border:1px solid var(--line2);background:rgba(8,15,30,.55);transition:.25s}
+.roadmap a:hover{border-color:var(--cyan);color:#bff0ff;transform:translateY(-2px)}
+
+/* ── footer ───────────────────────────────────────── */
+.site-footer{border-top:1px solid var(--line);background:rgba(4,7,15,.6);padding:30px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:var(--dim);font-size:14px}
+.site-footer b{color:#dcecff;font-weight:700}
+.site-footer .flinks{display:flex;flex-wrap:wrap;gap:18px}
+.site-footer a{transition:.2s}
+.site-footer a:hover{color:#fff}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .game-card.featured{grid-column:span 2}
+}
+@media (max-width:640px){
+  main{width:min(100% - 28px,1200px)}
+  .grid{grid-template-columns:1fr;gap:16px}
+  .game-card.featured{grid-column:auto}
+  .hero{padding:38px 0 34px}
+  .hero-stats span{font-size:13px;padding:8px 14px}
+  .roadmap{padding:20px}
+  .card-foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .orb,.snowfield i,.eyebrow::before,.badge::before{animation:none!important}
+  .game-card,.card-art svg,.btn-play{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span><div class="snowfield" id="snowfield"></div></div>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Aaqib Jeelani — portfolio home">
+    <span class="brand-mark">AJ</span><span>Aaqib <b>Jeelani</b></span>
+  </a>
+  <nav aria-label="Primary">
+    <a href="#games">Games</a>
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects">Projects</a>
+    <a class="nav-cta" href="../index.html">Portfolio ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow">Play zone</span>
+    <h1>Game <span>Hub</span></h1>
+    <p>Hand-crafted browser games you can jump into instantly. No downloads, no installs — just press play.</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+
+  <section id="games" aria-labelledby="gamesTitle">
+    <div class="section-head">
+      <h2 id="gamesTitle"><small>Library</small>All Games</h2>
+      <div class="filters" id="filters" role="tablist" aria-label="Filter games"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <noscript><p style="color:#9db3d1;margin-top:20px">Enable JavaScript to browse the games, or open <a href="game1.html" style="color:#5ad7ff">Frostpaw</a> directly.</p></noscript>
+  </section>
+
+  <section class="roadmap" aria-label="More games coming">
+    <div>
+      <h3>More games are on the way 🎮</h3>
+      <p>This hub is built to grow. New titles will appear here automatically as they ship — same place, same zero-install play.</p>
+    </div>
+    <a href="../index.html">Explore my work <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>Built by <b>Aaqib Jeelani</b> · © <span id="yr"></span></div>
+  <div class="flinks">
+    <a href="../index.html">Portfolio</a>
+    <a href="https://github.com/aaqibjeelani" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/aaqibjeelani/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:ajvirusofficial@gmail.com">Email</a>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   HOW TO ADD A NEW GAME
+   1. Drop the game file into this /game folder (e.g. game2.html).
+   2. Add one object to the GAMES array below:
+        - status:'playable' + file:'game2.html'  → card becomes clickable
+        - status:'soon'                          → shows as "Coming soon"
+        - art:'soon' uses the auto-generated artwork (with `colors`)
+          or set art to your own '<svg>…</svg>' thumbnail string.
+   3. Save. Cards, counters and filters update automatically.
+   ══════════════════════════════════════════════════════════════════ */
+
+const FROSTPAW_ART = `
+<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Frostpaw — arctic night snowball arena">
+  <defs>
+    <linearGradient id="fpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03061a"/><stop offset=".5" stop-color="#0b2450"/><stop offset=".82" stop-color="#1d5880"/><stop offset="1" stop-color="#3b7f99"/></linearGradient>
+    <linearGradient id="fpSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4faff"/><stop offset="1" stop-color="#86aad4"/></linearGradient>
+    <radialGradient id="fpMoon" cx=".38" cy=".36" r=".72"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a9c0e2"/></radialGradient>
+    <linearGradient id="fpAur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4dffc3" stop-opacity="0"/><stop offset=".28" stop-color="#4dffc3" stop-opacity=".9"/><stop offset=".62" stop-color="#7b6bff" stop-opacity=".78"/><stop offset="1" stop-color="#ff5fd2" stop-opacity="0"/></linearGradient>
+    <radialGradient id="fpEmber" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc04d" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6a1e" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a12" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fpBall" cx=".34" cy=".3" r=".82"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#dcecfb"/><stop offset="1" stop-color="#7fa2cb"/></radialGradient>
+    <linearGradient id="fpMtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5a8d"/><stop offset="1" stop-color="#16375f"/></linearGradient>
+    <linearGradient id="fpMtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2345"/><stop offset="1" stop-color="#102e52"/></linearGradient>
+    <filter id="fpBlur" x="-30%" y="-60%" width="160%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#fpSky)"/>
+  <g fill="#fff">
+    <circle cx="60" cy="46" r="1.6" opacity=".8"/><circle cx="148" cy="30" r="1.2" opacity=".6"/><circle cx="228" cy="64" r="1.8" opacity=".85"/>
+    <circle cx="304" cy="28" r="1.2" opacity=".6"/><circle cx="372" cy="58" r="1.5" opacity=".75"/><circle cx="446" cy="34" r="1.1" opacity=".55"/>
+    <circle cx="588" cy="40" r="1.7" opacity=".8"/><circle cx="616" cy="112" r="1.2" opacity=".6"/><circle cx="96" cy="96" r="1.3" opacity=".7"/>
+    <circle cx="196" cy="112" r="1" opacity=".5"/><circle cx="470" cy="108" r="1.3" opacity=".65"/><circle cx="262" cy="140" r="1" opacity=".5"/>
+  </g>
+  <g filter="url(#fpBlur)" fill="none" stroke="url(#fpAur)" stroke-linecap="round">
+    <path d="M-30 126 C 80 44, 168 158, 268 84 S 470 34, 680 116" stroke-width="36" opacity=".8"/>
+    <path d="M30 152 C 138 94, 224 174, 334 112 S 528 76, 700 146" stroke-width="18" opacity=".55"/>
+  </g>
+  <circle cx="524" cy="72" r="72" fill="#9dc4ff" opacity=".15" filter="url(#fpBlur)"/>
+  <circle cx="524" cy="72" r="30" fill="url(#fpMoon)"/>
+  <circle cx="514" cy="64" r="6" fill="#b6c9e4" opacity=".55"/><circle cx="534" cy="82" r="4.2" fill="#b6c9e4" opacity=".5"/><circle cx="529" cy="57" r="2.6" fill="#b6c9e4" opacity=".5"/>
+  <path d="M0 270 L74 198 L128 240 L200 166 L272 244 L338 202 L406 252 L468 214 L540 258 L600 222 L640 250 L640 360 L0 360Z" fill="url(#fpMtn1)"/>
+  <g fill="#d3e7fa" opacity=".85">
+    <path d="M52 217 L74 198 L96 217 L86 213 L80 224 L72 210 L62 222Z"/><path d="M176 190 L200 166 L224 190 L212 186 L204 200 L194 182 L184 198Z"/>
+    <path d="M518 236 L540 218 L562 236 L550 233 L543 245 L534 229 L526 241Z"/>
+  </g>
+  <path d="M0 298 L68 264 L126 292 L194 252 L260 294 L328 270 L398 300 L468 272 L538 298 L608 278 L640 294 L640 360 L0 360Z" fill="url(#fpMtn2)"/>
+  <g fill="#07152a">
+    <path d="M420 300 l12 -34 l12 34Z"/><path d="M440 302 l10 -26 l10 26Z"/><path d="M580 300 l14 -38 l14 38Z"/><path d="M604 302 l9 -24 l9 24Z"/>
+  </g>
+  <path d="M0 322 Q 160 300 320 318 T 640 314 L640 360 L0 360Z" fill="url(#fpSnow)"/>
+  <ellipse cx="140" cy="330" rx="104" ry="34" fill="url(#fpEmber)" opacity=".55"/>
+  <!-- Pip the penguin -->
+  <ellipse cx="140" cy="330" rx="34" ry="7" fill="#06142b" opacity=".35"/>
+  <ellipse cx="140" cy="302" rx="23" ry="29" fill="#14406e"/>
+  <ellipse cx="145" cy="307" rx="15" ry="21" fill="#f3f9ff"/>
+  <path d="M116 299 q -20 2 -28 -10 q 16 0 24 -8Z" fill="#22c8c8"/>
+  <circle cx="137" cy="290" r="5" fill="#fff"/><circle cx="150" cy="290" r="5" fill="#fff"/>
+  <circle cx="139" cy="291" r="2.4" fill="#22160c"/><circle cx="152" cy="291" r="2.4" fill="#22160c"/>
+  <circle cx="140" cy="290" r=".9" fill="#fff"/><circle cx="153" cy="290" r=".9" fill="#fff"/>
+  <path d="M156 294 l12 4 l-12 4Z" fill="#ff9d2e"/>
+  <ellipse cx="128" cy="333" rx="9" ry="4" fill="#ff9d2e"/><ellipse cx="154" cy="333" rx="9" ry="4" fill="#ff9d2e"/>
+  <!-- Ember critter -->
+  <ellipse cx="378" cy="330" rx="42" ry="12" fill="url(#fpEmber)" opacity=".8"/>
+  <path d="M360 330 l4 -26 l14 -14 l18 2 l12 16 l2 22 l-14 6 l-22 0Z" fill="#22141a"/>
+  <path d="M370 322 l6 -12 l8 6 l-4 12Z M386 308 l8 8 l-2 12" fill="none" stroke="#ffb347" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="376" cy="312" r="3.2" fill="#ffe46b"/><circle cx="392" cy="311" r="3.2" fill="#ffe46b"/>
+  <!-- rolling snowball -->
+  <path d="M430 326 q 40 -14 84 -6" fill="none" stroke="#eaf5ff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <circle cx="496" cy="312" r="31" fill="url(#fpBall)"/>
+  <path d="M474 300 a 26 26 0 0 1 30 -12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  <g fill="#fff" opacity=".85"><circle cx="86" cy="252" r="1.7"/><circle cx="212" cy="206" r="1.4"/><circle cx="318" cy="262" r="1.8"/><circle cx="568" cy="212" r="1.5"/><circle cx="456" cy="152" r="1.3"/><circle cx="246" cy="306" r="1.6"/><circle cx="606" cy="300" r="1.8"/><circle cx="34" cy="180" r="1.5"/></g>
+</svg>`;
+
+/* Auto-generated "coming soon" artwork — pass two accent colours */
+function soonArt(seed, c1, c2){
+  const id = 'sg' + seed;
+  return `
+<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+    <radialGradient id="${id}b" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <pattern id="${id}p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="640" height="360" fill="#071022"/>
+  <rect width="640" height="360" fill="url(#${id}a)" opacity=".5"/>
+  <rect width="640" height="360" fill="url(#${id}p)"/>
+  <circle cx="${seed % 2 ? 320 : 470}" cy="176" r="190" fill="url(#${id}b)"/>
+  <circle cx="98" cy="70" r="90" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/>
+  <circle cx="560" cy="298" r="130" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+  <circle cx="560" cy="298" r="88" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1.5"/>
+  <g fill="rgba(255,255,255,.07)"><rect x="52" y="238" width="64" height="34" rx="9" transform="rotate(-14 52 238)"/><rect x="520" y="58" width="46" height="46" rx="12" transform="rotate(22 520 58)"/><circle cx="150" cy="152" r="9"/><circle cx="486" cy="150" r="6"/></g>
+  <g transform="translate(320 172)" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-62" y="-36" width="124" height="72" rx="32" fill="rgba(8,14,30,.55)"/>
+    <path d="M-34 -8h24M-22 -20v24"/>
+    <circle cx="26" cy="-10" r="6.5" fill="rgba(255,255,255,.82)" stroke="none"/>
+    <circle cx="42" cy="8" r="6.5" fill="rgba(255,255,255,.82)" stroke="none"/>
+    <circle cx="22" cy="12" r="4" fill="rgba(255,255,255,.4)" stroke="none"/>
+  </g>
+  <g transform="translate(320 172)" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.4" stroke-dasharray="6 10"><circle cx="0" cy="0" r="84"/><circle cx="0" cy="0" r="112"/></g>
+  <text x="320" y="318" text-anchor="middle" font-family="Outfit, Segoe UI, sans-serif" font-size="15" font-weight="700" letter-spacing="7" fill="rgba(255,255,255,.5)">IN DEVELOPMENT</text>
+</svg>`;
+}
+
+const GAMES = [
+  {
+    id: 'frostpaw', title: 'Frostpaw', file: 'game1.html', status: 'playable', featured: true, year: 2026,
+    tagline: 'Snowball arena — bury ember critters, kick snowballs, rule the arctic night.',
+    desc: 'A fast arcade snowball brawler. Pick Pip the penguin or Olive the owl, bury fiery ember critters under snow, then kick the snowballs to smash through rivals across six stages — and topple the Ember King in the final boss fight.',
+    tags: ['Arcade', 'Platformer', 'Boss Fight', 'Keyboard + Touch'],
+    meta: 'Playable on desktop & mobile', art: 'frostpaw'
+  },
+  {
+    id: 'project-frostbyte', title: 'Project Frostbyte', status: 'soon', year: 'TBA',
+    tagline: 'A new challenge is being forged in the workshop.',
+    desc: 'The next browser game is currently in development. It will show up right here the moment it is ready to play.',
+    tags: ['In Development'], meta: 'Coming soon', art: 'soon', colors: ['#2452ff', '#8b3dff']
+  },
+  {
+    id: 'project-dune', title: 'Project Dune', status: 'soon', year: 'TBA',
+    tagline: 'Something a little warmer is on the horizon.',
+    desc: 'Another original game is on the roadmap — no downloads, no installs, instantly playable in your browser.',
+    tags: ['In Development'], meta: 'Coming soon', art: 'soon', colors: ['#ff7a2f', '#c2185b']
+  }
+];
+
+/* ── rendering ─────────────────────────────────────── */
+const grid = document.getElementById('grid');
+const filtersEl = document.getElementById('filters');
+const ICON_DEVICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01"/></svg>';
+
+function cardHTML(g, i){
+  const playable = g.status === 'playable';
+  const art = g.art === 'frostpaw' ? FROSTPAW_ART : soonArt(i + 1, g.colors[0], g.colors[1]);
+  return `<article class="game-card${g.featured ? ' featured' : ''}${playable ? '' : ' soon-card'}" data-status="${g.status}">
+    <div class="card-art">${art}
+      <span class="badge ${playable ? 'playable' : 'soon'}">${playable ? 'Playable' : 'Coming soon'}</span>
+      <span class="art-num">${String(i + 1).padStart(2, '0')}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title-row"><h3>${g.title}</h3><span class="year">${g.year}</span></div>
+      <p class="tagline">${g.tagline}</p>
+      <p class="desc">${g.desc}</p>
+      <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-foot">
+        <span class="meta">${ICON_DEVICE}${g.meta}</span>
+        ${playable
+          ? `<span class="btn-play">Play now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><a class="card-link" href="${g.file}" aria-label="Play ${g.title}"></a>`
+          : `<span class="btn-soon">In the workshop</span>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderFilters(){
+  const opts = [
+    { id: 'all', label: 'All Games' },
+    { id: 'playable', label: 'Playable' },
+    { id: 'soon', label: 'Coming Soon' }
+  ];
+  filtersEl.innerHTML = opts.map(o => `<button class="chip${o.id === 'all' ? ' active' : ''}" data-filter="${o.id}" role="tab" aria-selected="${o.id === 'all'}">${o.label}</button>`).join('');
+  filtersEl.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filtersEl.querySelectorAll('.chip').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn); });
+      const f = btn.dataset.filter;
+      grid.querySelectorAll('.game-card').forEach(card => {
+        card.classList.toggle('hidden', f !== 'all' && card.dataset.status !== f);
+      });
+    });
+  });
+}
+
+function renderHeroStats(){
+  const live = GAMES.filter(g => g.status === 'playable').length;
+  const soon = GAMES.length - live;
+  document.getElementById('heroStats').innerHTML =
+    `<span><b>${live}</b> game${live === 1 ? '' : 's'} live now</span>
+     <span><b>${soon}</b> in development</span>
+     <span><b>100%</b> free · no installs</span>`;
+}
+
+function makeSnow(){
+  const field = document.getElementById('snowfield');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  let html = '';
+  for (let i = 0; i < 26; i++) {
+    const size = (Math.random() * 4 + 2).toFixed(1);
+    const dur = (Math.random() * 14 + 10).toFixed(1);
+    const delay = (-Math.random() * 24).toFixed(1);
+    html += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;opacity:${(Math.random() * .45 + .2).toFixed(2)}"></i>`;
+  }
+  field.innerHTML = html;
+}
+
+grid.innerHTML = GAMES.map(cardHTML).join('');
+renderFilters();
+renderHeroStats();
+makeSnow();
+document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
