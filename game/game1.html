@@ -3,6 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+/* Auto cache-buster: every visit/reload fetches a fresh copy, so new updates show without clearing cache. */
+(function(){
+  var u=location.href,hi=u.indexOf('#'),h=hi>-1?u.slice(hi):'',b=hi>-1?u.slice(0,hi):u,q=b.indexOf('?');
+  var base=q>-1?b.slice(0,q):b,qs=q>-1?b.slice(q+1):'',key='__fresh__'+location.pathname,going=false;
+  try{
+    if(!sessionStorage.getItem(key)){
+      sessionStorage.setItem(key,'1');going=true;
+      var ps=qs.split('&').filter(function(x){return x&&!/^v=/.test(x)});ps.push('v='+Date.now());
+      location.replace(base+'?'+ps.join('&')+h);return;
+    }
+  }catch(e){}
+  addEventListener('pagehide',function(){try{if(!going)sessionStorage.removeItem(key)}catch(e){}});
+})();
+</script>
 <title>Frostpaw — Snowball Arena | Aaqib Jeelani</title>
 <meta name="description" content="Frostpaw is a cinematic arcade snowball arena. Play as Pip the penguin or Olive the owl, bury ember critters in snow, kick snowballs and defeat the Ember King across six stages. Works with keyboard and touch.">
 <meta name="theme-color" content="#050912">
@@ -62,7 +80,7 @@ body.playing .hud{opacity:1}
 .boss-bar.rage .boss-track{animation:ragePulse .5s ease-in-out infinite alternate}
 @keyframes ragePulse{to{box-shadow:0 0 34px rgba(255,60,20,.75)}}
 .power-row{position:absolute;top:9.2cqw;left:1.7cqw;display:flex;flex-direction:column;gap:.45cqw}
-.power-pill{display:flex;align-items:center;gap:.5cqw;padding:.35cqw .8cqw;border-radius:999px;background:rgba(5,11,26,.65);border:1px solid var(--line);font-size:1.05cqw;font-weight:800;letter-spacing:.06em;color:#fff;overflow:hidden;position:relative;min-width:11cqw}
+.power-pill{display:flex;align-items:center;gap:.5cqw;padding:.35cqw .8cqw;border-radius:999px;background:rgba(5,11,26,.65);border:1px solid var(--line);font-size:1.05cqw;font-weight:800;letter-spacing:.06em;color:#fff;overflow:hidden;position:relative;min-width:11cqw;white-space:nowrap}
 .power-pill i{font-style:normal;font-size:1.2cqw}
 .power-pill u{position:absolute;left:0;bottom:0;height:2px;background:currentColor;text-decoration:none;opacity:.9}
 .power-pill.fast{color:#ffe27a;border-color:rgba(255,220,110,.45);box-shadow:0 0 18px rgba(255,210,90,.25)}
@@ -268,7 +286,7 @@ body.touch.playing .pad{display:block}
     <div class="title-panel">
       <span class="kicker">❄ ARCTIC ARCADE ARENA</span>
       <h1 class="logo">FROST<span>PAW</span></h1>
-      <p class="lede">Bury ember critters in snow, kick the snowballs and topple the Ember King. Six stages, one wild winter night.</p>
+      <p class="lede">Bury ember critters in snow, kick the snowballs and topple the Ember King. Grab power-ups for ultra speed and mega snowballs across six wild winter stages.</p>
       <div class="pick-label">CHOOSE YOUR HERO</div>
       <div class="picks">
         <button class="pick active" data-who="0" aria-pressed="true">
@@ -394,6 +412,7 @@ const RIVALS=[
  {name:'Old Cinder',       pal:['#34343c','#b9b9c2','#7c7c88'], acc:'#ffc36b', style:4}
 ];
 const BOSS={name:'The Ember King', hp:30, rage:10};
+const POWER_TIME=720; /* 12 seconds of super power */
 
 /* ── runtime state ────────────────────────────────────────────────── */
 const keys={};
@@ -814,7 +833,7 @@ function drawFpsHands(g){
     g.beginPath();g.ellipse(-h*13,-2,8,11,-h*.6,0,TAU);g.fill();
     g.strokeStyle='rgba(180,230,255,.45)';g.lineWidth=1.2;g.beginPath();g.arc(0,-6,16.4,Math.PI*1.08,Math.PI*1.5);g.stroke();
     /* tiny snowball in the throwing hand while cooling down */
-    if(h>0&&cool>6){drawSnowball(g,6,-22,9,tick*.3,tick);drawGlow(g,6,-22,22,'#bfeaff',.7)}
+    if(h>0&&cool>6){const br=big>0?13:9,by=-22-(big>0?4:0);drawSnowball(g,6,by,br,tick*.3,tick);drawGlow(g,6,by,big>0?34:22,'#bfeaff',.7)}
     g.restore();
   }
 }
@@ -945,7 +964,7 @@ function update(){
   if(pl.squash>0)pl.squash=Math.max(0,pl.squash-.14);
 
   const mv=(keys.r?1:0)-(keys.l?1:0);
-  pl.vx=mv*(fast>0?4.7:3.1);if(mv)pl.dir=mv;
+  pl.vx=mv*(fast>0?6.2:3.1);if(mv)pl.dir=mv;
   if(Math.abs(pl.vx)>.1&&pl.ground)pl.walk+=.34;else pl.walk+=(Math.round(pl.walk/Math.PI)*Math.PI-pl.walk)*.25;
 
   /* jump: input buffer + coyote time, hold-to-hop like the original */
@@ -955,19 +974,24 @@ function update(){
   /* power-up pickups */
   for(const it of items){
     fall(it);it.l--;if(it.l>0&&tick%4===0)addPart({type:'glow',x:it.x+11+rand(-5,5),y:it.y+13,vx:rand(-.2,.2),vy:-rand(.2,.6),life:18,max:18,r0:1.6,r1:.3,col:['#ffb52e','#54c8ff','#ff5d8f'][it.type],a:.8});
-    if(hit(pl,it)){it.l=0;sfx.pick();if(it.type===0)fast=600;else if(it.type===1)big=600;else{lives++;sfx.heart()}
-      const nm=['SPEED BOOST!','MEGA SNOW!','EXTRA LIFE!'][it.type],cl=['#ffe27a','#9fe6ff','#ff9fbf'][it.type],gc=['#ffb52e','#54c8ff','#ff5d8f'][it.type];
+    if(hit(pl,it)){it.l=0;sfx.pick();if(it.type===0)fast=POWER_TIME;else if(it.type===1)big=POWER_TIME;else{lives++;sfx.heart()}
+      const nm=['ULTRA SPEED!','MEGA SNOWBALL!','EXTRA LIFE!'][it.type],cl=['#ffe27a','#9fe6ff','#ff9fbf'][it.type],gc=['#ffb52e','#54c8ff','#ff5d8f'][it.type];
       showToast((it.type===0?'⚡ ':it.type===1?'❄ ':'♥ ')+nm,1000);say(it.x+11,it.y-4,nm,cl,11);glowPulse(it.x+11,it.y+11,8,36,gc,20,.9);ring(it.x+11,it.y+11,6,30,'#fff',18,2,.8);pops.length&&0;uiDirty=true}
   }
   items=items.filter(i=>i.l>0);
 
   /* throw a snowball, or kick a finished snowball into a rolling boulder */
   if(keys.t&&!cool){
-    cool=16;throwAnim=10;
+    cool=fast>0?10:16;throwAnim=10;
     const reach={x:pl.x+pl.dir*14,y:pl.y-2,w:pl.w,h:pl.h+2};
     const ball=foes.find(f=>f.snow>=4&&!f.roll&&!f.dead&&hit(reach,f));
     if(ball){ball.roll=1;ball.vx=pl.dir*7;ball.life=300;ball.combo=0;sfx.kick();shake(2);puffs(ball.x+14,ball.y+26,8,'#eef7ff',3,-1);ring(ball.x+14,ball.y+14,8,32,'#bfeaff',16,2,.7);trailDecal(ball.x+14,GY-2,14)}
-    else{shots.push({x:pl.x+10+pl.dir*6,y:pl.y+8,w:10,h:10,vx:pl.dir*6,life:30});sfx.throw();if(big>0)ring(pl.x+14+pl.dir*10,pl.y+12,4,16,'#9fe6ff',12,1.5,.6)}
+    else{
+      const mega=big>0,sw=mega?20:10;
+      shots.push({x:pl.x+10+pl.dir*6-(mega?5:0),y:pl.y+(mega?3:8),w:sw,h:sw,vx:pl.dir*(mega?7:6),life:mega?46:30,big:mega});
+      sfx.throw();
+      if(mega){const hx=pl.x+14+pl.dir*12,hy=pl.y+12;ring(hx,hy,5,26,'#9fe6ff',14,2,.75);glowPulse(hx,hy,6,32,'#9fe6ff',14,.7);snowChunks(hx,hy,4,1.4);shake(1)}
+    }
   }
   /* looping winter tune */
   if(++note%14===0){const f=tune[note/14%tune.length];if(f&&!mute){tone(f,.22,'triangle',.028);tone(f/4,.26,'sine',.045)}}
@@ -978,14 +1002,34 @@ function update(){
   if(pl.ground)coyote=6;
   if(landed&&wasAir&&vyB>3){pl.squash=1;const hard=vyB>8;puffs(pl.x+14,pl.y+pl.h,hard?9:5,'#eef7ff',hard?3.4:2.2,-1);if(hard){shake(1.4);ring(pl.x+14,pl.y+pl.h,4,18,'#e6f4ff',12,1.4,.5)}trailDecal(pl.x+14,GY-3,10,80)}
   if((fast>0||big>0)&&tick%2===0)addPart({type:'glow',x:pl.x+14+rand(-8,8),y:pl.y+rand(0,28),vx:rand(-.2,.2),vy:rand(.2,.8),life:16,max:16,r0:rand(2,3.5),r1:.4,col:big>0?'#7fdcff':'#ffd35a',a:.6});
+  if(fast>0&&Math.abs(pl.vx)>.1&&tick%2===0)addPart({type:'dot',x:pl.x+14-pl.dir*rand(8,18),y:pl.y+rand(6,26),vx:-pl.dir*rand(1,2.6),vy:rand(-.2,.4),life:14,max:14,r:rand(1.2,2.8),col:'#ffd35a',add:true,a:.8});
 
-  /* thrown snowballs */
+  /* thrown snowballs (mega snowballs are bigger, faster and hit much harder) */
   for(const s of shots){
     s.x+=s.vx;s.life--;
-    if(tick%2===0)addPart({type:'dot',x:s.x+4,y:s.y+5+rand(-1,1),vx:rand(-.3,.3),vy:rand(.1,.5),life:12,max:12,r:rand(.8,1.6),col:'#eaf6ff',add:true,a:.8});
+    const sr=s.w/2,scx=s.x+sr,scy=s.y+sr,mega=!!s.big;
+    if(tick%2===0){
+      addPart({type:'dot',x:scx+rand(-sr*.5,sr*.5),y:scy+rand(-sr*.5,sr*.5),vx:rand(-.3,.3),vy:rand(.1,.5),life:mega?18:12,max:mega?18:12,r:rand(.8,mega?2.4:1.6),col:'#eaf6ff',add:true,a:.8});
+      if(mega)addPart({type:'glow',x:scx+rand(-6,6),y:scy+rand(-6,6),vx:rand(-.2,.2),vy:rand(.1,.5),life:16,max:16,r0:rand(3,5),r1:.4,col:'#9fe6ff',a:.5});
+    }
     const f=foes.find(f=>!f.roll&&!f.dead&&hit(s,f));
-    if(f&&f.boss){f.hp-=big>0?3:1;f.flash=8;s.life=0;sfx.bossHit();shake(3);hitstop=2;snowChunks(s.x+5,s.y+5,7,3.4);glowPulse(s.x+5,s.y+5,4,24,'#ffd27a',14,.9);say(f.x+36+rand(-12,12),f.y+8,big>0?'-3':'-1','#ffd27a',12);if(f.hp<=0)bossDie(f)}
-    else if(f){f.snow=Math.min(4,f.snow+(big>0?2:1));f.melt=f.snow>=4?480:200;f.flash=6;s.life=0;score+=10;sfx.hit();snowChunks(s.x+5,s.y+5,6,2.6);glowPulse(s.x+5,s.y+5,3,15,'#cfefff',10,.8);if(f.snow>=4){ring(f.x+14,f.y+14,6,26,'#eaf6ff',16,2,.8);say(f.x+14,f.y-2,'BURIED!','#9fe6ff',10)}uiDirty=true}
+    if(f&&f.boss){
+      const dmg=mega?4:1;
+      f.hp-=dmg;f.flash=mega?12:8;s.life=0;sfx.bossHit();
+      shake(mega?5:3);hitstop=mega?3:2;
+      snowChunks(scx,scy,mega?15:7,mega?5.2:3.4);glowPulse(scx,scy,mega?8:4,mega?46:24,'#ffd27a',mega?18:14,.9);
+      if(mega)ring(scx,scy,9,58,'#9fe6ff',22,3,.85);
+      say(f.x+36+rand(-12,12),f.y+8,'-'+dmg,'#ffd27a',mega?15:12);
+      if(f.hp<=0)bossDie(f);
+    }
+    else if(f){
+      const add=mega?4:1;
+      f.snow=Math.min(4,f.snow+add);f.melt=f.snow>=4?480:200;f.flash=mega?10:6;s.life=0;score+=10;sfx.hit();
+      snowChunks(scx,scy,mega?14:6,mega?4.4:2.6);glowPulse(scx,scy,mega?7:3,mega?36:15,'#cfefff',mega?16:10,.85);
+      if(mega){ring(scx,scy,8,54,'#eaf6ff',20,3,.85);shake(3);hitstop=2}
+      if(f.snow>=4){ring(f.x+14,f.y+14,6,26,'#eaf6ff',16,2,.8);say(f.x+14,f.y-2,mega?'MEGA BURY!':'BURIED!','#9fe6ff',mega?12:10)}
+      uiDirty=true;
+    }
   }
   shots=shots.filter(s=>s.life>0);
 
@@ -1098,7 +1142,7 @@ function drawWorld(g){
   for(const it of items)shadow(it.x+11,it.y+23,9,.3);
   shadow(pl.x+14,pl.y+pl.h+1,13,.36);
   /* speed streaks behind the hero */
-  if(fast>0){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const s=(tick*13+i*53)%110,a=(1-s/110)*.5;g.strokeStyle=`rgba(255,220,120,${a.toFixed(2)})`;g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(pl.x+14-pl.dir*(14+s),pl.y+8+i*5);g.lineTo(pl.x+14-pl.dir*(32+s),pl.y+8+i*5);g.stroke()}g.restore()}
+  if(fast>0){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const s=(tick*17+i*47)%140,a=(1-s/140)*(.55+.15*Math.sin(tick*.3+i));g.strokeStyle=`rgba(255,214,92,${a.toFixed(2)})`;g.lineWidth=i%2?1.2:2;g.lineCap='round';g.beginPath();g.moveTo(pl.x+14-pl.dir*(12+s),pl.y+5+i*4.4);g.lineTo(pl.x+14-pl.dir*(34+s),pl.y+5+i*4.4);g.stroke()}g.restore()}
   /* foes */
   for(const f of foes){
     g.save();g.translate(f.x+14,f.y+f.h);
@@ -1108,14 +1152,15 @@ function drawWorld(g){
     else{drawGolem(g,0,-14,14,Math.sign(f.vx)||1,tick,{seed:f.seed,flash:f.flash});if(f.snow>0)drawSnowLumps(g,0,-27,f.snow)}
     g.restore();
   }
-  for(const s of shots){drawGlow(g,s.x+5,s.y+5,15,'#bfeaff',.65);drawSnowball(g,s.x+5,s.y+5,6.4,tick*.35+s.x*.1,tick)}
+  for(const s of shots){const cx=s.x+s.w/2,cy=s.y+s.h/2;if(s.big){drawGlow(g,cx,cy,34,'#8fe6ff',.8);drawGlow(g,cx,cy,20,'#ffffff',.55)}else drawGlow(g,cx,cy,15,'#bfeaff',.65);drawSnowball(g,cx,cy,s.big?10.5:6.4,tick*.35+s.x*.1,tick)}
   /* player */
   const flick=pl.safe>0&&state==='play'&&Math.floor(pl.safe/4)%2===1;
   if(!flick){
     drawGlow(g,pl.x+13,pl.y+17,36,'#ffb45a',.3+.04*Math.sin(tick*.2));
+    if(fast>0)drawGlow(g,pl.x+14,pl.y+16,52,'#ffd35a',.42+.1*Math.sin(tick*.3));
     drawCritter(g,pl.x+14,pl.y+pl.h,pl.dir,who,{t:tick,walk:pl.walk,air:!pl.ground,throwing:throwAnim>0?Math.min(1,throwAnim/7):0,squash:pl.squash,vx:pl.vx});
     if(big>0){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(140,225,255,${.35+.15*Math.sin(tick*.2)})`;g.lineWidth=1.2;g.beginPath();g.ellipse(pl.x+14,pl.y+18,19,23,0,0,TAU);g.stroke();g.restore()}
-    if(throwAnim>8){drawSnowball(g,pl.x+14+pl.dir*19,pl.y+11,5,tick*.3,tick);drawGlow(g,pl.x+14+pl.dir*19,pl.y+11,14,'#bfeaff',.8)}
+    if(throwAnim>8){const hx=pl.x+14+pl.dir*(big>0?24:19);drawSnowball(g,hx,pl.y+11,big>0?9:5,tick*.3,tick);drawGlow(g,hx,pl.y+11,big>0?30:14,'#bfeaff',.8)}
   }
   items.forEach((it,i)=>{const b=Math.sin(tick*.12+i*1.7)*2.2;drawItemToken(g,it.type,it.x+11,it.y+11+b,tick,i)});
   drawParts(g);drawPops(g);
@@ -1193,7 +1238,7 @@ function drawCinema(g){
     g.save();g.globalAlpha=clamp((z+14)/16,0,1);g.translate(px,py);
     g.fillStyle='rgba(2,8,22,.34)';g.beginPath();g.ellipse(0,1,Math.min(60,o.w*.56*s),Math.max(2,3.4*s),0,0,TAU);g.fill();
     g.scale(s,s);
-    if(k==='shot'){drawGlow(g,0,-5,11,'#bfeaff',.7);drawSnowball(g,0,-5,6.4,t*.4,t)}
+    if(k==='shot'){const r=o.big?10.5:6.4;drawGlow(g,0,-o.h/2,o.big?30:11,o.big?'#8fe6ff':'#bfeaff',.7);if(o.big)drawGlow(g,0,-o.h/2,18,'#ffffff',.5);drawSnowball(g,0,-o.h/2,r,t*.4,t)}
     else if(k==='item')drawItemToken(g,o.type,0,-11+Math.sin(t*.12)*2,t,0);
     else if(o.boss)drawBoss(g,0,-36,36,t,{rage:o.hp<=BOSS.rage,dir:Math.sign(o.vx)||1,flash:o.flash});
     else if(o.snow>=4){drawGlow(g,0,-14,24,'#9fd8ff',.3);drawSnowball(g,0,-14,14,o.roll?o.x/14:0,t)}
@@ -1254,7 +1299,7 @@ function syncHud(){
   if(boss){els.bossBar.classList.add('show');const p=clamp(boss.hp/boss.maxHp,0,1);els.bossFill.style.width=(p*100)+'%';bossGhost+=(p-bossGhost)*.08;els.bossGhost.style.width=(bossGhost*100)+'%';const rage=boss.hp<=BOSS.rage;if(els.bossBar.classList.contains('rage')!==rage){els.bossBar.classList.toggle('rage',rage);els.bossTag.textContent=rage?'ENRAGED!':'OBSIDIAN TYRANT'}}
   else els.bossBar.classList.remove('show');
   const key=(fast>0?'f'+Math.ceil(fast/3):'')+(big>0?'b'+Math.ceil(big/3):'');
-  if(key!==lastPowerKey){lastPowerKey=key;let h='';if(fast>0)h+=`<div class="power-pill fast"><i>⚡</i>SPEED<u style="width:${Math.min(100,fast/6)}%"></u></div>`;if(big>0)h+=`<div class="power-pill big"><i>❄</i>MEGA SNOW<u style="width:${Math.min(100,big/6)}%"></u></div>`;els.powerRow.innerHTML=h}
+  if(key!==lastPowerKey){lastPowerKey=key;let h='';if(fast>0)h+=`<div class="power-pill fast"><i>⚡</i>ULTRA SPEED<u style="width:${Math.min(100,fast/POWER_TIME*100)}%"></u></div>`;if(big>0)h+=`<div class="power-pill big"><i>❄</i>MEGA SNOWBALL<u style="width:${Math.min(100,big/POWER_TIME*100)}%"></u></div>`;els.powerRow.innerHTML=h}
 }
 function hideOverlays(){$('titleScreen').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('endScreen').classList.add('hidden')}
 function togglePause(){

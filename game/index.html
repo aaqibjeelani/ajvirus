@@ -3,6 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+/* Auto cache-buster: every visit/reload fetches a fresh copy, so new updates show without clearing cache. */
+(function(){
+  var u=location.href,hi=u.indexOf('#'),h=hi>-1?u.slice(hi):'',b=hi>-1?u.slice(0,hi):u,q=b.indexOf('?');
+  var base=q>-1?b.slice(0,q):b,qs=q>-1?b.slice(q+1):'',key='__fresh__'+location.pathname,going=false;
+  try{
+    if(!sessionStorage.getItem(key)){
+      sessionStorage.setItem(key,'1');going=true;
+      var ps=qs.split('&').filter(function(x){return x&&!/^v=/.test(x)});ps.push('v='+Date.now());
+      location.replace(base+'?'+ps.join('&')+h);return;
+    }
+  }catch(e){}
+  addEventListener('pagehide',function(){try{if(!going)sessionStorage.removeItem(key)}catch(e){}});
+})();
+</script>
 <title>Game Hub | Aaqib Jeelani</title>
 <meta name="description" content="Play browser games built by Aaqib Jeelani. Frostpaw — a snowy arcade arena — plus more games coming soon. No downloads, no installs, just play.">
 <meta name="theme-color" content="#050912">
@@ -352,6 +370,7 @@ const grid = document.getElementById('grid');
 const filtersEl = document.getElementById('filters');
 const ICON_DEVICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01"/></svg>';
 
+const BUST = Date.now();
 function cardHTML(g, i){
   const playable = g.status === 'playable';
   const art = g.art === 'frostpaw' ? FROSTPAW_ART : soonArt(i + 1, g.colors[0], g.colors[1]);
@@ -368,7 +387,7 @@ function cardHTML(g, i){
       <div class="card-foot">
         <span class="meta">${ICON_DEVICE}${g.meta}</span>
         ${playable
-          ? `<span class="btn-play">Play now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><a class="card-link" href="${g.file}" aria-label="Play ${g.title}"></a>`
+          ? `<span class="btn-play">Play now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><a class="card-link" href="${g.file}?v=${BUST}" aria-label="Play ${g.title}"></a>`
           : `<span class="btn-soon">In the workshop</span>`}
       </div>
     </div>
