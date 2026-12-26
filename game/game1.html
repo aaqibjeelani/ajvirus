@@ -320,6 +320,14 @@ body.touch .roadmap{-webkit-user-select:none;user-select:none}
   .btn-play::after,.boss-track b,.map-node.current{animation:none}
   .overlay.center{animation:none}
 }
+/* thumb layout: jump + arrows on the left, throw alone on the right */
+body.touch.playing .pad{--btn:clamp(62px,min(19vw,10dvh),84px)}
+body.touch.playing .pad-move{display:grid;grid-template-columns:var(--btn) var(--btn);gap:10px;justify-items:center}
+body.touch.playing .pad button.act.jump{grid-column:1/-1;width:calc(var(--btn) * 2 + 10px);height:calc(var(--btn) * .85);border-radius:999px}
+body.touch.playing .pad button.act.throw{width:calc(var(--btn) * 1.5);height:calc(var(--btn) * 1.5);border-radius:50%}
+@media (orientation:portrait){body.touch.playing{--dock:calc(clamp(62px,min(19vw,10dvh),84px) * 1.85 + 34px)}
+body.touch.playing .pad{align-items:center}}
+@media (orientation:landscape){body.touch.playing .pad{--btn:clamp(52px,min(16vh,8.5vw),74px)}}
 </style>
 </head>
 <body>
@@ -465,11 +473,11 @@ body.touch .roadmap{-webkit-user-select:none;user-select:none}
 <!-- Touch controls: tap-and-hold buttons in a deck below the stage -->
 <div id="pad" class="pad" aria-label="Touch controls">
   <div class="pad-move" role="group" aria-label="Move">
+    <button type="button" class="act jump" data-act="jump" aria-label="Jump"><i>⤒</i><em>JUMP</em></button>
     <button type="button" class="act dir" data-act="left" aria-label="Move left"><i>◀</i><em>LEFT</em></button>
     <button type="button" class="act dir" data-act="right" aria-label="Move right"><i>▶</i><em>RIGHT</em></button>
   </div>
   <div class="pad-actions" role="group" aria-label="Actions">
-    <button type="button" class="act jump" data-act="jump" aria-label="Jump"><i>⤒</i><em>JUMP</em></button>
     <button type="button" class="act throw" data-act="throw" aria-label="Throw snowball or kick"><i>❄</i><em>THROW</em></button>
   </div>
 </div>
@@ -1754,31 +1762,30 @@ addEventListener('contextmenu',e=>{if(e.target.closest('.stage'))e.preventDefaul
 if(matchMedia('(pointer: coarse)').matches)document.body.classList.add('touch');
 addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
 
-/* on-screen buttons: hold LEFT / RIGHT to run, tap JUMP to hop, hold THROW to lob snowballs */
-document.querySelectorAll('#pad button.act').forEach(b=>{
-  const act=b.dataset.act;
-  const release=()=>{
-    b.classList.remove('down');
-    if(act==='left')keys.l=false;
-    else if(act==='right')keys.r=false;
-    else if(act==='jump')keys.j=false;
-    else keys.t=false;
-  };
-  const down=e=>{
-    e.preventDefault();e.stopPropagation();
-    try{b.setPointerCapture(e.pointerId)}catch(_){}
-    b.classList.add('down');
-    if(state!=='play')return;
-    if(act==='left')keys.l=true;
-    else if(act==='right')keys.r=true;
-    else if(act==='jump'){keys.j=true;jumpBuf=8}
-    else keys.t=true;
-  };
-  b.addEventListener('pointerdown',down);
-  b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
+/* on-screen buttons: each thumb can slide between buttons without lifting */
+const padBtns=[...document.querySelectorAll('#pad button.act')],fingers=new Map(),held=new Set();
+const keyOf={left:'l',right:'r',jump:'j',throw:'t'};
+function syncPad(){
+  const now=new Set(fingers.values());
+  padBtns.forEach(b=>{
+    const on=now.has(b),k=keyOf[b.dataset.act];
+    b.classList.toggle('down',on);
+    if(on&&!held.has(b)){if(state==='play'){keys[k]=true;if(k==='j')jumpBuf=8;if(navigator.vibrate)navigator.vibrate(8)}}
+    else if(!on&&held.has(b))keys[k]=false;
+  });
+  held.clear();now.forEach(b=>held.add(b));
+}
+const under=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('#pad button.act')};
+padBtns.forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}fingers.set(e.pointerId,b);syncPad()});
+  b.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;const t=under(e);
+    if(t&&t!==fingers.get(e.pointerId)){fingers.set(e.pointerId,t);syncPad()}});
+  const lift=e=>{if(fingers.delete(e.pointerId))syncPad()};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,lift));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 });
+addEventListener('blur',()=>{fingers.clear();syncPad()});
 
 /* keep the backing store sharp when moving between screens / zooming */
 let resizeT=0;
