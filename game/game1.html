@@ -120,12 +120,39 @@ body.playing .hud{opacity:1}
 .btn-ghost:hover{border-color:rgba(150,215,255,.55);color:#fff;transform:translateY(-1px)}
 .card .keys{justify-content:center;font-size:.9cqw;margin-top:.3cqw}
 
-/* ── touch pad ───────────────────────────────────── */
-.pad{position:absolute;left:0;right:0;bottom:0;z-index:25;display:none;justify-content:space-between;align-items:flex-end;padding:2.2cqw 2.4cqw;pointer-events:none}
-body.touch.playing .pad{display:flex}
-.pad-side{display:flex;gap:1.4cqw}
-.pad button{pointer-events:auto;width:11.5cqw;height:11.5cqw;max-width:84px;max-height:84px;min-width:52px;min-height:52px;border-radius:50%;background:rgba(10,22,46,.55);border:1.5px solid rgba(160,215,255,.4);color:#e8f5ff;font-size:4.4cqw;font-weight:800;display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform .08s,background .12s;touch-action:none;box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
-.pad button:active,.pad button.down{transform:scale(.92);background:rgba(60,130,220,.6);border-color:#9fe6ff}
+/* ── touch controls: slide-stick on the left, action buttons on the right ── */
+.pad{position:fixed;inset:0;z-index:25;display:none;pointer-events:none}
+body.touch.playing .pad{display:block}
+.stick{position:absolute;left:env(safe-area-inset-left,0px);bottom:env(safe-area-inset-bottom,0px);width:min(42vw,360px);height:78vh;height:78dvh;pointer-events:auto;touch-action:none}
+.stick-base{position:absolute;left:max(14px,2.8vh);bottom:max(14px,2.8vh);width:clamp(86px,23vh,124px);height:clamp(86px,23vh,124px);border-radius:50%;opacity:.42;background:radial-gradient(circle at 50% 42%,rgba(120,200,255,.10),rgba(8,18,40,.26) 72%);border:1px solid rgba(160,215,255,.26);box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(3px);transition:opacity .25s,background .25s,border-color .25s}
+.stick.on .stick-base{opacity:1;background:radial-gradient(circle at 50% 42%,rgba(120,200,255,.18),rgba(8,18,40,.46) 72%);border-color:rgba(160,215,255,.38)}
+.stick-base::before{content:"";position:absolute;inset:15%;border-radius:50%;border:1.5px dashed rgba(160,215,255,.26)}
+.stick-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(14px,3.4vh,24px);font-weight:900;color:rgba(190,228,255,.6);font-style:normal;pointer-events:none;line-height:1}
+.stick-arrow.l{left:7%}.stick-arrow.r{right:7%}
+.stick-base em{position:absolute;left:0;right:0;bottom:7%;font-style:normal;font-size:clamp(8px,1.35vh,11px);letter-spacing:.2em;font-weight:800;color:rgba(190,225,255,.55);text-align:center;pointer-events:none}
+.stick-knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:radial-gradient(circle at 40% 34%,#eefaff,#8fd6ff 55%,#4a8de0);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 24px rgba(110,200,255,.5),inset 0 1px 0 rgba(255,255,255,.75);display:grid;place-items:center;transition:transform .18s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.stick-knob::after{content:"↔";font-size:clamp(11px,2.6vh,19px);font-weight:900;color:rgba(8,30,60,.7);line-height:1}
+.stick.on .stick-knob{transition:none;background:radial-gradient(circle at 40% 34%,#ffffff,#aee8ff 55%,#5fa8f5);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 34px rgba(130,215,255,.85),inset 0 1px 0 #fff}
+.pad-actions{position:absolute;right:calc(max(14px,2.8vh) + env(safe-area-inset-right,0px));bottom:calc(max(14px,2.8vh) + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vh,16px);pointer-events:none}
+.pad-actions button{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;opacity:.42;width:clamp(68px,17vh,96px);height:clamp(68px,17vh,96px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15cqw;color:#f2faff;font-weight:900;background:radial-gradient(circle at 50% 28%,rgba(90,170,255,.3),rgba(10,22,46,.34) 72%);border:1px solid rgba(170,220,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(3px);transition:transform .08s,background .12s,border-color .12s,opacity .2s}
+.pad-actions button i{font-style:normal;font-size:clamp(22px,5.2vh,36px);line-height:1;font-weight:900}
+.pad-actions button em{font-style:normal;font-size:clamp(8px,1.35vh,11px);letter-spacing:.16em;opacity:.85;line-height:1}
+.pad-actions button.throw{width:clamp(58px,14.5vh,82px);height:clamp(58px,14.5vh,82px);background:radial-gradient(circle at 50% 28%,rgba(120,205,255,.28),rgba(12,30,60,.34) 72%)}
+.pad-actions button.jump{background:radial-gradient(circle at 50% 28%,rgba(255,200,90,.28),rgba(40,26,10,.34) 74%);border-color:rgba(255,220,150,.32)}
+.pad-actions button:active,.pad-actions button.down{opacity:1;transform:scale(.9);background:radial-gradient(circle at 50% 28%,rgba(165,230,255,.9),rgba(60,120,220,.82) 72%);border-color:#d6f3ff}
+.pad-actions button.jump:active,.pad-actions button.jump.down{background:radial-gradient(circle at 50% 28%,rgba(255,232,170,.95),rgba(210,140,40,.85) 72%);border-color:#ffe9b5}
+
+/* ── rotate prompt: touch devices held upright are asked to go landscape ── */
+.rotate-hint{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 36%,#14305e,#040916 72%);text-align:center}
+.rotate-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:330px}
+.rotate-icon{width:62px;height:96px;border-radius:14px;border:2.5px solid #9fe0ff;box-shadow:0 0 34px rgba(110,200,255,.45),inset 0 0 18px rgba(110,200,255,.25);position:relative;animation:rotPhone 2.2s ease-in-out infinite;margin:10px 0 16px}
+.rotate-icon::before{content:"";position:absolute;left:50%;top:6px;width:22px;height:4px;border-radius:4px;background:#9fe0ff;transform:translateX(-50%);opacity:.8}
+.rotate-icon::after{content:"";position:absolute;inset:14px 8px 12px;border-radius:6px;background:linear-gradient(160deg,rgba(120,210,255,.5),rgba(90,110,255,.25));box-shadow:inset 0 0 20px rgba(160,225,255,.5)}
+@keyframes rotPhone{0%,15%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+.rotate-card b{font-size:22px;font-weight:900;letter-spacing:-.01em;color:#fff}
+.rotate-card span{font-size:14px;line-height:1.5;color:#a9c4e2;font-weight:500}
+.rotate-card small{font-size:12px;color:#7d9cbe;letter-spacing:.06em}
+@media (orientation:portrait) and (max-width:900px){body.touch .rotate-hint{display:flex}}
 
 /* ── responsive: portrait / narrow ───────────────── */
 @media (max-width:760px),(max-aspect-ratio:1/1){
@@ -172,20 +199,36 @@ body.touch.playing .pad{display:flex}
   .actions{gap:1.5cqw;margin-top:1cqw}
   .btn-ghost{font-size:2.1cqw;padding:1.4cqw 2.6cqw}
   .card .keys{font-size:1.7cqw}
-  .pad button{width:13.5cqw;height:13.5cqw;font-size:5.2cqw}
 }
-/* landscape phones: slim HUD so touch pad has room */
+/* landscape phones: edge-to-edge stage, compact HUD, touch controls in the side gutters */
 @media (max-height:520px) and (orientation:landscape){
-  body{padding:4px;gap:0}
+  body{padding:0;gap:0}
   .topbar{display:none}
   .stage{width:min(100%,calc(100dvh * 4 / 3));border-radius:0}
   .title-panel{width:60%}
-  .pad{padding:1.2cqw 1.6cqw}
-  .pad button{width:9cqw;height:9cqw;font-size:3.4cqw;min-width:44px;min-height:44px}
+  .stick{width:40vw;height:88vh;height:88dvh}
+  .hud{font-size:12px}
+  .hud-top{padding:2cqw 2.2cqw;gap:1.4cqw}
+  .pill{padding:.8cqw 1.6cqw;border-radius:1.5cqw}
+  .pill span{font-size:1.65cqw}.pill b{font-size:3.2cqw}
+  .chip{font-size:2.2cqw;padding:.75cqw 1.9cqw}
+  .foe-name{font-size:2.3cqw}
+  .hearts{font-size:2.8cqw;padding:.7cqw 1.3cqw;gap:.35cqw;border-radius:1.5cqw}
+  .icon-btn{width:5.6cqw;height:5.6cqw;min-width:32px;min-height:32px;border-radius:1.5cqw;font-size:2.4cqw}
+  .hud-top .right{gap:.9cqw}
+  .boss-bar{top:10.4cqw;width:82%}
+  .boss-head{gap:1.2cqw;margin-bottom:.6cqw}
+  .boss-name{font-size:2.05cqw}.boss-tag{font-size:1.45cqw}.boss-track{height:1.9cqw}
+  .power-row{top:16.6cqw;left:2.2cqw;gap:1cqw}
+  .power-pill{font-size:1.9cqw;min-width:18cqw;padding:.6cqw 1.4cqw;gap:.8cqw}.power-pill i{font-size:2.1cqw}
+  .banner{top:24%}
+  .banner span{font-size:2cqw}.banner b{font-size:7.4cqw}.banner #bannerSub{font-size:2.2cqw}
+  .toast{font-size:2.1cqw;padding:1cqw 2.6cqw;bottom:4cqw}
 }
 @media (prefers-reduced-motion:reduce){
   .btn-play::after,.boss-track b{animation:none}
   .overlay.center{animation:none}
+  .rotate-icon{animation:none;transform:rotate(-90deg)}
 }
 </style>
 </head>
@@ -288,12 +331,28 @@ body.touch.playing .pad{display:flex}
     </div>
   </section>
 
-  <!-- Touch controls -->
-  <div id="pad" class="pad" aria-label="Touch controls">
-    <div class="pad-side"><button data-k="l" aria-label="Move left">◀</button><button data-k="r" aria-label="Move right">▶</button></div>
-    <div class="pad-side"><button data-k="t" aria-label="Throw or kick snow">❄</button><button data-k="j" aria-label="Jump">▲</button></div>
-  </div>
 </main>
+
+<!-- Touch controls: drag anywhere on the left to slide, buttons on the right -->
+<div id="pad" class="pad" aria-label="Touch controls">
+  <div id="stick" class="stick" aria-label="Drag left or right to move, pull up to jump">
+    <div class="stick-base"><i class="stick-arrow l">‹</i><i class="stick-arrow r">›</i><em>MOVE</em><span class="stick-knob"></span></div>
+  </div>
+  <div class="pad-actions">
+    <button type="button" class="act throw" data-act="throw" aria-label="Throw snowball or kick"><i>❄</i><em>THROW</em></button>
+    <button type="button" class="act jump" data-act="jump" aria-label="Jump"><i>⤒</i><em>JUMP</em></button>
+  </div>
+</div>
+
+<!-- Rotate prompt shown to touch devices held upright -->
+<div id="rotateHint" class="rotate-hint" role="status" aria-live="polite">
+  <div class="rotate-card">
+    <div class="rotate-icon" aria-hidden="true"></div>
+    <b>Turn your phone sideways</b>
+    <span>Frostpaw is built for landscape. Rotate your device to play with the slide stick on the left and action buttons on the right.</span>
+    <small>Tap play again once rotated — fullscreen + landscape lock are requested automatically.</small>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -1214,7 +1273,7 @@ function showEnd(res){
 }
 function toggleMute(){mute=!mute;$('btnMute').textContent=mute?'🔇':'🔊';$('btnMute').classList.toggle('off',mute);if(!mute)ensureAudio();showToast(mute?'Sound off':'Sound on',800)}
 function toggleView(){view=view?0:1;$('btnView').classList.toggle('off',view===1);for(const k in keys)keys[k]=false;showToast(view?'🎥 Track camera on':'🎥 Side camera on',900)}
-function go(){ensureAudio();if(state==='pause')togglePause();else if(state!=='play')start()}
+function go(){ensureAudio();if(document.body.classList.contains('touch'))lockLandscape();if(state==='pause')togglePause();else if(state!=='play')start()}
 
 /* attract-mode scene behind the title card */
 function attract(){
@@ -1245,7 +1304,7 @@ function drawPortraits(){
 /* pointer / button wiring */
 $('playBtn').addEventListener('click',e=>{e.stopPropagation();go()});
 $('resumeBtn').addEventListener('click',e=>{e.stopPropagation();go()});
-$('restartBtn').addEventListener('click',e=>{e.stopPropagation();start()});
+$('restartBtn').addEventListener('click',e=>{e.stopPropagation();if(document.body.classList.contains('touch'))lockLandscape();start()});
 $('againBtn').addEventListener('click',e=>{e.stopPropagation();go()});
 $('btnPause').addEventListener('click',e=>{e.stopPropagation();togglePause()});
 $('btnMute').addEventListener('click',e=>{e.stopPropagation();toggleMute()});
@@ -1277,14 +1336,75 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play'
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 addEventListener('contextmenu',e=>{if(e.target.closest('.stage'))e.preventDefault()});
 
-/* touch pad */
+/* touch: detect coarse pointers, auto-landscape + rotate handling */
 if(matchMedia('(pointer: coarse)').matches)document.body.classList.add('touch');
 addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
-document.querySelectorAll('#pad button').forEach(b=>{
-  const k=b.dataset.k;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;keys[k]=true;b.classList.add('down');if(k==='j')jumpBuf=8});
-  const up=()=>{keys[k]=false;b.classList.remove('down')};
-  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);
+const portraitPhone=matchMedia('(orientation:portrait) and (max-width:900px)');
+function lockLandscape(){
+  if(!document.body.classList.contains('touch'))return;
+  const so=screen.orientation,el=document.documentElement;
+  const lock=()=>{try{if(so&&so.lock){const p=so.lock('landscape');if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  try{
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+      const p=req.call(el,{navigationUI:'hide'});
+      if(p&&p.then)p.then(lock,lock);else lock();
+    }else lock();
+  }catch(e){}
+}
+function checkRotate(){
+  if(portraitPhone.matches&&document.body.classList.contains('touch')&&state==='play')togglePause();
+}
+addEventListener('orientationchange',()=>setTimeout(checkRotate,220));
+if(portraitPhone.addEventListener)portraitPhone.addEventListener('change',()=>setTimeout(checkRotate,140));
+
+/* slide stick (left side): drag to move, pull up to hop */
+(function(){
+  const zone=$('stick');if(!zone)return;
+  const base=zone.querySelector('.stick-base'),knob=zone.querySelector('.stick-knob');
+  let pid=null,ox=0,oy=0,R=48,jumped=false;
+  const setBase=e=>{
+    const r=zone.getBoundingClientRect(),half=(base.offsetWidth||100)/2;R=Math.max(34,half*.8);
+    const cx=clamp(e.clientX,r.left+half+2,r.right-half-2),cy=clamp(e.clientY,r.top+half+2,r.bottom-half-2);
+    base.style.left=(cx-r.left-half)+'px';base.style.top=(cy-r.top-half)+'px';base.style.bottom='auto';
+    ox=cx;oy=cy;
+  };
+  const steer=e=>{
+    let dx=e.clientX-ox,dy=e.clientY-oy;const d=Math.hypot(dx,dy)||1;if(d>R){dx=dx/d*R;dy=dy/d*R}
+    knob.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+    if(state==='play'){
+      keys.l=dx<-9;keys.r=dx>9;
+      if(dy<-R*.55&&!jumped){jumped=true;jumpBuf=8}
+      else if(dy>-R*.2)jumped=false;
+    }
+  };
+  const release=e=>{
+    if(pid===null)return;
+    if(e&&e.pointerId!==undefined&&e.pointerId!==pid)return;
+    pid=null;zone.classList.remove('on');keys.l=false;keys.r=false;jumped=false;
+    knob.style.transform='';base.style.left='';base.style.top='';base.style.bottom='';
+  };
+  zone.addEventListener('pointerdown',e=>{
+    if(state!=='play'||pid!==null)return;
+    e.preventDefault();pid=e.pointerId;
+    try{zone.setPointerCapture(pid)}catch(_){}
+    zone.classList.add('on');jumped=false;setBase(e);steer(e);
+  });
+  zone.addEventListener('pointermove',e=>{if(pid===null||e.pointerId!==pid)return;e.preventDefault();steer(e)});
+  zone.addEventListener('pointerup',release);zone.addEventListener('pointercancel',release);zone.addEventListener('lostpointercapture',release);
+})();
+
+/* action buttons (right side): jump + throw / kick */
+document.querySelectorAll('.pad-actions button').forEach(b=>{
+  const act=b.dataset.act;
+  const down=e=>{
+    e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}
+    if(state!=='play')return;
+    b.classList.add('down');
+    if(act==='jump'){keys.j=true;jumpBuf=8}else{keys.t=true}
+  };
+  const up=()=>{b.classList.remove('down');if(act==='jump')keys.j=false;else keys.t=false};
+  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
 });
 
 /* keep the backing store sharp when moving between screens / zooming */
@@ -1293,65 +1413,6 @@ addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{con
 
 /* boot + fixed-timestep loop */
 buildStatic();attract();drawPortraits();syncHud();rtime=0;
-/*DEV*/{
-  const h=location.hash;
-  if(h.startsWith('#dev-')){const d=h.slice(5);start();
-    if(d==='boss'){load(5);for(let i=0;i<86;i++)update()}
-    else if(d==='boss2'){load(5);for(let i=0;i<86;i++)update();const b=foes.find(f=>f.boss);b.hp=9;b.maxHp=30;b.flash=0;for(let i=0;i<20;i++)update();pl.safe=99999}
-    else if(d==='layout'){document.body.classList.add('touch');setTimeout(()=>{const r=e=>{const b=document.querySelector(e).getBoundingClientRect();return [b.left|0,b.top|0,b.right|0,b.bottom|0].join(',')};console.log('LAY',innerWidth,innerHeight,devicePixelRatio,document.documentElement.scrollWidth,document.body.scrollWidth,'stage',r('.stage'),'bar',r('.topbar'),'cred',r('.credit'),'pad',r('#pad'),'hudr',r('.hud-top .right'),'body',r('body'))},300)}
-    else if(d==='cinema'){view=1;keys.r=true;for(let i=0;i<26;i++)update();keys.j=true;jumpBuf=8;for(let i=0;i<10;i++)update();keys.j=false;keys.t=true;for(let i=0;i<2;i++)update();keys.t=false;keys.r=false;for(let i=0;i<12;i++)update()}
-    else if(d==='play'){keys.r=true;for(let i=0;i<46;i++)update();keys.j=true;jumpBuf=8;for(let i=0;i<10;i++)update();keys.j=false;keys.t=true;for(let i=0;i<2;i++)update();keys.t=false;keys.r=false;for(let i=0;i<10;i++)update()}
-    else if(d==='owl'){load(0);who=1;drawPortraits();for(let i=0;i<30;i++)update()}
-    else if(d==='sim'){
-      const L=(n,c,x)=>console.log('SIM',c?'PASS':'FAIL',n,x===undefined?'':x);
-      try{
-        start();load(0);
-        const x0=pl.x;keys.r=true;for(let i=0;i<30;i++)update();keys.r=false;L('move',pl.x>x0+40,pl.x|0);
-        const y0=pl.y;keys.j=true;jumpBuf=8;update();keys.j=false;L('jump',pl.vy<0&&pl.y<y0,pl.vy.toFixed(1));
-        for(let i=0;i<70;i++)update();L('land',pl.ground&&(pl.y+pl.h)%T===0,(pl.y+pl.h)+'');
-        const f=foes.find(f=>!f.rival);f.x=200;foes=[f];score=0;
-        for(let k=0;k<4;k++){pl.x=142;pl.y=GY-30;pl.vx=0;pl.vy=0;pl.ground=true;pl.dir=1;keys.r=false;for(let i=0;i<20;i++){f.x=200;f.vx=0;f.y=GY-28;f.vy=0;update()}f.x=200;keys.t=true;update();keys.t=false;for(let i=0;i<14;i++)update()}
-        L('bury',f.snow===4&&f.melt>0,'snow='+f.snow+' score='+score);
-        for(let i=0;i<6;i++)update();
-        f.x=200;pl.x=170;pl.y=GY-30;pl.vx=0;pl.vy=0;pl.dir=1;pl.ground=true;keys.t=true;update();keys.t=false;
-        L('kick',f.roll===1&&f.vx===7,'roll='+f.roll+' vx='+f.vx+' cool='+cool);
-        const g2={x:275,y:GY-28,w:28,h:28,vx:0,vy:0,snow:0,melt:0,roll:0,ground:true,seed:3,flash:0,rival:null};foes.push(g2);
-        const sc0=score;for(let i=0;i<24;i++)update();
-        L('crush',!foes.includes(g2)&&score>=sc0+500,'score+='+(score-sc0));
-        start();load(0);score=0;foes=[];update();for(let i=0;i<72;i++)update();
-        L('clear',lvl===1&&score===1000,'lvl='+lvl+' score='+score);
-        start();load(5);pl.safe=9999;for(let i=0;i<140;i++)update();
-        const b=foes.find(f=>f.boss);L('bossGround',!!b&&b.ground,'y='+(b&&b.y.toFixed(0)));
-        foes=foes.filter(f=>f.boss);pl.x=100;pl.y=GY-30;pl.vx=0;pl.vy=0;pl.ground=true;pl.dir=1;
-        b.vx=0;b.x=172;b.y=GY-72;b.vy=0;b.ground=true;b.t=0;
-        for(let i=0;i<20;i++){b.vx=0;b.x=172;b.y=GY-72;b.vy=0;update()}
-        keys.t=true;update();keys.t=false;for(let i=0;i<18;i++)update();
-        L('bossHit',b.hp===29,'hp='+b.hp+' t='+b.t+' shots='+shots.length);
-        const f3={x:160,y:GY-28,w:28,h:28,vx:0,vy:0,snow:4,melt:480,roll:0,ground:true,seed:1,flash:0,rival:null};foes.push(f3);
-        b.hp=29;for(let i=0;i<20;i++){pl.x=135;pl.vx=0;pl.y=GY-30;b.vx=0;b.x=300;b.y=GY-72;b.vy=0;b.t=5;update()}
-        keys.t=true;update();keys.t=false;
-        for(let i=0;i<22;i++){b.vx=0;b.x=300;b.y=GY-72;b.vy=0;b.t=5;update()}
-        L('bossCrush',b.hp===21,'hp='+b.hp+' roll='+f3.roll+' fx='+(f3.x|0));
-        foes=foes.filter(f=>f.boss);update();const n0=foes.length;b.hp=8;b.t=359;b.x=100;b.y=GY-72;b.vx=0;b.vy=0;b.ground=true;update();L('minion',foes.length===n0+1,'n='+foes.length);
-        foes=foes.filter(f=>f.boss);b.hp=1;b.flash=0;for(let i=0;i<20;i++){pl.x=100;b.vx=0;b.x=172;b.y=GY-72;b.vy=0;b.t=5;update()}
-        keys.t=true;update();keys.t=false;for(let i=0;i<20;i++){b.vx=0;b.x=172;b.y=GY-72;b.vy=0;b.t=5;update()}
-        L('bossDie',b.dead===true,'hp='+b.hp+' winT='+winT);for(let i=0;i<130;i++)update();L('won',state==='won','state='+state+' score='+score);
-        start();load(0);items.push({x:pl.x,y:pl.y,w:22,h:22,vy:0,type:0,l:600});update();
-        L('pickup',fast===600&&items.length===0,'fast='+fast);
-        score=98765;lives=2;pl.safe=0;pl.vx=0;const h=foes.find(f=>!f.rival);h.x=pl.x;h.y=pl.y;h.vx=0;h.vy=0;h.ground=true;h.snow=0;update();
-        L('hurt',lives===1&&state==='play','lives='+lives+' state='+state);
-        pl.safe=0;lives=1;pl.vx=0;h.x=pl.x;h.y=pl.y;h.vx=0;h.vy=0;h.ground=true;h.snow=0;h.melt=0;h.roll=0;
-        for(let i=0;i<5;i++)update();
-        L('over',state==='over'&&lives===0&&best===98765,'state='+state+' best='+best+' lives='+lives);
-      }catch(err){console.log('SIM CRASH',err&&err.stack||err)}
-      state='pause';
-    }
-    else if(d==='touch'){document.body.classList.add('touch');keys.r=true;for(let i=0;i<30;i++)update();keys.r=false;keys.t=true;for(let i=0;i<2;i++)update();keys.t=false;for(let i=0;i<8;i++)update()}
-    else if(d==='won'){score=24500;lives=3;load(5);endGame('won')}
-    else if(d==='over'){score=3200;lives=1;load(1);lives=0;endGame('over')}
-    else if(d==='pause'){for(let i=0;i<30;i++)update();togglePause()}
-  }
-}
 let last=performance.now(),acc=0;
 function loop(now){
   const dt=Math.min(120,now-last);last=now;
@@ -1365,13 +1426,6 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-
-
-
-
-
-
-
 </script>
 </body>
 </html>
